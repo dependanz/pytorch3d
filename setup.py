@@ -106,13 +106,20 @@ def get_extensions():
                     cub_home = prefix + "/include"
 
             if cub_home is None:
-                warnings.warn(
-                    "The environment variable `CUB_HOME` was not found. "
-                    "NVIDIA CUB is required for compilation and can be downloaded "
-                    "from `https://github.com/NVIDIA/cub/releases`. You can unpack "
-                    "it to a location of your choice and set the environment variable "
-                    "`CUB_HOME` to the folder containing the `CMakeListst.txt` file."
-                )
+                # CUB ships inside the CUDA toolkit as of CUDA 11.7, so nvcc
+                # finds it automatically and no external CUB_HOME is needed.
+                # Only older toolkits require downloading CUB separately.
+                cub_is_bundled = cuda_version is not None and tuple(
+                    int(x) for x in cuda_version.split(".")[:2]
+                ) >= (11, 7)
+                if not cub_is_bundled:
+                    warnings.warn(
+                        "The environment variable `CUB_HOME` was not found. "
+                        "NVIDIA CUB is required for compilation and can be downloaded "
+                        "from `https://github.com/NVIDIA/cub/releases`. You can unpack "
+                        "it to a location of your choice and set the environment variable "
+                        "`CUB_HOME` to the folder containing the `CMakeListst.txt` file."
+                    )
             else:
                 include_dirs.append(os.path.realpath(cub_home).replace("\\ ", " "))
         nvcc_flags_env = os.getenv("NVCC_FLAGS", "")
@@ -175,6 +182,21 @@ setup(
     url="https://github.com/facebookresearch/pytorch3d",
     description="PyTorch3D is FAIR's library of reusable components "
     "for deep Learning with 3D data.",
+    python_requires=">=3.9",
+    classifiers=[
+        "Development Status :: 4 - Beta",
+        "Intended Audience :: Developers",
+        "Intended Audience :: Science/Research",
+        "License :: OSI Approved :: BSD License",
+        "Operating System :: OS Independent",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    ],
     packages=find_packages(
         exclude=("configs", "tests", "tests.*", "docs.*", "projects.*")
     )

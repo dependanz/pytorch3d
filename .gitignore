@@ -14,6 +14,17 @@ pytorch3d/csrc/**/*_hip.cpp
 pytorch3d/csrc/**/*_hip.h
 pytorch3d/csrc/**/*_hip.cuh
 
+# Compiled C++/CUDA extension build artifacts (Windows + in-place builds).
+*.pyd
+pytorch3d/csrc/**/*.obj
+pytorch3d/csrc/**/*.obj.d
+pytorch3d/csrc/**/*.lib
+pytorch3d/csrc/**/*.exp
+
+# Local build helper + logs (machine-specific, not for committing).
+/build_local.ps1
+/build_*.log
+
 # Debug PNG dumps written by pulsar tests when FB_TEST is unset.
 tests/pulsar/test_out/
 

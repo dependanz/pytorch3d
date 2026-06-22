@@ -8,20 +8,21 @@
 The core library is written in PyTorch. Several components have underlying implementation in CUDA for improved performance. A subset of these components have CPU implementations in C++/PyTorch. It is advised to use PyTorch3D with GPU support in order to use all the features.
 
 - Linux or macOS or Windows
-- Python
-- PyTorch 2.1.0, 2.1.1, 2.1.2, 2.2.0, 2.2.1, 2.2.2, 2.3.0, 2.3.1, 2.4.0 or 2.4.1.
+- Python 3.9 or later
+- PyTorch 2.1 or later (tested through 2.11). Install a build that matches your CUDA toolkit, as explained at pytorch.org.
 - torchvision that matches the PyTorch installation. You can install them together as explained at pytorch.org to make sure of this.
-- gcc & g++ ≥ 4.9
+- gcc & g++ ≥ 4.9 on Linux/macOS, or Microsoft Visual C++ (Visual Studio 2019 or 2022) on Windows
 - [ioPath](https://github.com/facebookresearch/iopath)
 - If CUDA is to be used, use a version which is supported by the corresponding pytorch version and at least version 9.2.
-- If CUDA older than 11.7 is to be used and you are building from source, the CUB library must be available. We recommend version 1.10.0.
+- If CUDA older than 11.7 is to be used and you are building from source, the CUB library must be available. We recommend version 1.10.0. (CUB ships inside the CUDA toolkit from 11.7 onward, so no separate download is needed for newer CUDA.)
 
 The runtime dependencies can be installed by running:
 ```
-conda create -n pytorch3d python=3.9
+conda create -n pytorch3d python=3.12
 conda activate pytorch3d
-conda install pytorch=1.13.0 torchvision pytorch-cuda=11.6 -c pytorch -c nvidia
-conda install -c iopath iopath
+# Install a PyTorch build matching your CUDA toolkit; see https://pytorch.org/get-started/
+pip install torch torchvision
+pip install iopath
 ```
 
 For the CUB build time dependency, which you only need if you have CUDA older than 11.7, if you are using conda, you can continue with
@@ -64,6 +65,13 @@ pip install black usort flake8 flake8-bugbear flake8-comprehensions
 ```
 
 ## Installing prebuilt binaries for PyTorch3D
+
+> **Note:** The prebuilt conda packages and wheels below are legacy artifacts
+> published for old PyTorch/Python combinations (e.g. PyTorch 1.11, Python
+> 3.8/3.9) and are not updated for current releases. For modern PyTorch and
+> Python (3.9+), build from source as described in
+> [Building / installing from source](#building--installing-from-source).
+
 After installing the above dependencies, run one of the following commands:
 
 ### 1. Install with CUDA support from Anaconda Cloud, on Linux only
@@ -106,13 +114,21 @@ version_str="".join([
 CUDA support will be included if CUDA is available in pytorch or if the environment variable
 `FORCE_CUDA` is set to `1`.
 
+> **Build isolation / `--no-build-isolation`.** PyTorch3D compiles a C++/CUDA
+> extension whose ABI must match the PyTorch you run against, so PyTorch must
+> already be installed in the target environment and the build must reuse it.
+> Because modern `pip` builds in an isolated environment by default (which would
+> not contain your PyTorch), pass `--no-build-isolation` to every install command
+> below. Install `torch`, `torchvision` and the build tools
+> (`pip install setuptools wheel ninja`) first.
+
 ### 1. Install from GitHub
 ```
-pip install "git+https://github.com/facebookresearch/pytorch3d.git"
+pip install --no-build-isolation "git+https://github.com/facebookresearch/pytorch3d.git"
 ```
 To install using the code of the released version instead of from the main branch, use the following instead.
 ```
-pip install "git+https://github.com/facebookresearch/pytorch3d.git@stable"
+pip install --no-build-isolation "git+https://github.com/facebookresearch/pytorch3d.git@stable"
 ```
 
 For CUDA builds with versions earlier than CUDA 11, set `CUB_HOME` before building as described above.
@@ -120,30 +136,32 @@ For CUDA builds with versions earlier than CUDA 11, set `CUB_HOME` before buildi
 **Install from Github on macOS:**
 Some environment variables should be provided, like this.
 ```
-MACOSX_DEPLOYMENT_TARGET=10.14 CC=clang CXX=clang++ pip install "git+https://github.com/facebookresearch/pytorch3d.git"
+MACOSX_DEPLOYMENT_TARGET=10.14 CC=clang CXX=clang++ pip install --no-build-isolation "git+https://github.com/facebookresearch/pytorch3d.git"
 ```
 
 ### 2. Install from a local clone
 ```
 git clone https://github.com/facebookresearch/pytorch3d.git
-cd pytorch3d && pip install -e .
+cd pytorch3d && pip install -e . --no-build-isolation
 ```
-To rebuild after installing from a local clone run, `rm -rf build/ **/*.so` then `pip install -e .`. You often need to rebuild pytorch3d after reinstalling PyTorch. For CUDA builds with versions earlier than CUDA 11, set `CUB_HOME` before building as described above.
+To rebuild after installing from a local clone run, `rm -rf build/ **/*.so **/*.pyd` then `pip install -e . --no-build-isolation`. You often need to rebuild pytorch3d after reinstalling PyTorch. For CUDA builds with versions earlier than CUDA 11, set `CUB_HOME` before building as described above.
 
 **Install from local clone on macOS:**
 ```
-MACOSX_DEPLOYMENT_TARGET=10.14 CC=clang CXX=clang++ pip install -e .
+MACOSX_DEPLOYMENT_TARGET=10.14 CC=clang CXX=clang++ pip install -e . --no-build-isolation
 ```
 
 **Install from local clone on Windows:**
 
-Depending on the version of PyTorch, changes to some PyTorch headers may be needed before compilation. These are often discussed in issues in this repository.
-
-After any necessary patching, you can go to "x64 Native Tools Command Prompt for VS 2019" to compile and install
+From a "x64 Native Tools Command Prompt for VS 2019" or "...for VS 2022" (so that `cl.exe` and the MSVC environment are available), run:
 ```
 cd pytorch3d
-python3 setup.py install
+pip install -e . --no-build-isolation
 ```
+Notes for Windows:
+- Set `DISTUTILS_USE_SDK=1` if the build reports that the VC environment is activated but `DISTUTILS_USE_SDK` is not set.
+- nvcc only accepts MSVC host-compiler versions up to those shipped with Visual Studio 2022; a newer Visual Studio toolset (e.g. VS 2026) fails nvcc's `host_config.h` check. Build with the VS 2022 toolset.
+- Make sure the CUDA toolkit used to build matches the one your PyTorch was built against (point `CUDA_HOME`/`CUDA_PATH` at it).
 
 After installing, you can run **unit tests**
 ```

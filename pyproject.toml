@@ -1,0 +1,17 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of this source tree.
+
+[build-system]
+# PyTorch3D builds a C++/CUDA extension whose ABI must match the *runtime*
+# PyTorch. We therefore do NOT list `torch` here: it must already be installed
+# in the target environment, and the build must be run with build isolation
+# disabled, e.g.
+#
+#     pip install --no-build-isolation .
+#
+# See INSTALL.md for details.
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
