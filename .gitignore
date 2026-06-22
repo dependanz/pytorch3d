@@ -21,8 +21,8 @@ pytorch3d/csrc/**/*.obj.d
 pytorch3d/csrc/**/*.lib
 pytorch3d/csrc/**/*.exp
 
-# Local build helper + logs (machine-specific, not for committing).
-/build_local.ps1
+# Local build helpers + logs (machine-specific, not for committing).
+/build_*.ps1
 /build_*.log
 
 # Debug PNG dumps written by pulsar tests when FB_TEST is unset.
